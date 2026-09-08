@@ -1,12 +1,13 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 
-export function Hero({ ready }) {
+export function Hero() {
   const root = useRef()
 
+  // The wordmark and splash are plain DOM: bring them in as soon as the app
+  // mounts instead of holding them back until the 3D cup has downloaded.
+  // The cup fades in on its own once its model is ready.
   useLayoutEffect(() => {
-    if (!ready) return
-
     const ctx = gsap.context(() => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         gsap.set('[data-hero-wordmark], [data-hero-splash]', {
@@ -44,7 +45,7 @@ export function Hero({ ready }) {
         )
     }, root)
     return () => ctx.revert()
-  }, [ready])
+  }, [])
 
   return (
     <section
@@ -67,7 +68,11 @@ export function Hero({ ready }) {
         <div className="pointer-events-none absolute top-[72%] left-1/2 z-[5] w-[min(92vw,64rem)] -translate-x-1/2 -translate-y-1/2 md:top-[78%] md:w-[min(70vw,64rem)]">
           <img
             data-hero-splash
-            src="/images/matcha-splash.png"
+            src="/images/matcha-splash.webp"
+            width="1536"
+            height="1024"
+            fetchPriority="high"
+            decoding="async"
             alt=""
             aria-hidden
             className="block h-auto w-full object-contain opacity-0 will-change-transform select-none"

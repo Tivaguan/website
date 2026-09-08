@@ -29,7 +29,9 @@ export function CupScene({ modelUrl, onCupReady }) {
 
       <Suspense fallback={null}>
         <Cup modelUrl={modelUrl} onReady={onCupReady} />
-        <Environment preset="studio" />
+        {/* Self-hosted 512px studio HDR: the drei preset pulls a 1.7 MB file
+            from a third-party CDN on every visit. */}
+        <Environment files="/hdr/studio-512.hdr" />
       </Suspense>
     </Canvas>
   )

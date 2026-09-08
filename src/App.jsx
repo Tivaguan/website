@@ -10,7 +10,6 @@ import { Experience } from './components/Experience'
 import { Story } from './components/Story'
 import { Loyalty } from './components/Loyalty'
 import { Footer } from './components/Footer'
-import 'maplibre-gl/dist/maplibre-gl.css'
 import { DRINKS } from './data/drinks'
 import { CupScene } from './scene/CupScene'
 import { CUP_STATES, cupTransform, setCupState } from './scene/cupState'
@@ -302,7 +301,7 @@ export default function App() {
       </div>
 
       <main className="relative">
-        <Hero ready={cupReady} />
+        <Hero />
         <Welcome />
         <Drinks activeId={activeDrinkId} onSelect={setActiveDrinkId} />
         <Experience washRef={experienceWash} />

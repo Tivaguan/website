@@ -5,10 +5,7 @@ import {
   useLayoutEffect,
   useRef,
 } from 'react'
-import maplibregl from 'maplibre-gl'
-import { Protocol } from 'pmtiles'
 import { gsap } from 'gsap'
-import { buildVisitMapStyle } from './visitMapStyle'
 
 // MATCHAI — 72 Rue Oued Moulouya, Agdal, Rabat
 const SHOP = { lng: -6.8476784981478245, lat: 33.997098933931994 }
@@ -34,13 +31,23 @@ const HOURS = [
   ['Sun', '13:00 – 21:00'],
 ]
 
-// Register the pmtiles protocol once for the whole app.
-let pmtilesRegistered = false
-function ensurePmtilesProtocol() {
-  if (pmtilesRegistered) return
-  const protocol = new Protocol()
-  maplibregl.addProtocol('pmtiles', protocol.tile)
-  pmtilesRegistered = true
+// The map library is heavy and only needed at the very bottom of the page.
+// Fetch it once the initial page load has settled so it never competes with
+// the hero's model, font and splash for bandwidth.
+function loadMapModule() {
+  return new Promise((resolve) => {
+    const start = () => {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(() => resolve(import('./visitMap')), {
+          timeout: 4000,
+        })
+      } else {
+        window.setTimeout(() => resolve(import('./visitMap')), 1200)
+      }
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+  })
 }
 
 export const Visit = forwardRef(function Visit(_, progressRef) {
@@ -57,6 +64,7 @@ export const Visit = forwardRef(function Visit(_, progressRef) {
   const markerVisualRef = useRef()
   const storeCardRef = useRef()
   const didResizeRef = useRef(false)
+  const lastProgressRef = useRef(null)
 
   const setProgress = useCallback((progress, revealProgress) => {
     const p = gsap.utils.clamp(0, 1, progress)
@@ -71,6 +79,7 @@ export const Visit = forwardRef(function Visit(_, progressRef) {
     const markerP = gsap.utils.clamp(0, 1, (p - 0.73) / 0.12)
     const storeCardP = gsap.utils.clamp(0, 1, (p - 0.86) / 0.14)
     const map = mapRef.current
+    lastProgressRef.current = [progress, revealProgress]
 
     gsap.set(layerRef.current, { autoAlpha: revealP })
 
@@ -118,33 +127,6 @@ export const Visit = forwardRef(function Visit(_, progressRef) {
   useImperativeHandle(progressRef, () => ({ setProgress }), [setProgress])
 
   useLayoutEffect(() => {
-    ensurePmtilesProtocol()
-
-    const map = new maplibregl.Map({
-      container: mapContainer.current,
-      style: buildVisitMapStyle(),
-      center: [RABAT.lng, RABAT.lat],
-      zoom: START_ZOOM,
-      attributionControl: { compact: true },
-      interactive: false,
-      dragPan: false,
-      scrollZoom: false,
-      fadeDuration: 0,
-    })
-    mapRef.current = map
-    if (import.meta.env.DEV) window.__visitMap = map
-
-    map.on('error', (e) => {
-      // Surface tile/style problems instead of failing silently.
-      console.error('[Visit map]', e?.error?.message || e)
-    })
-
-    // The section mounts far down the page, so the container can measure 0 at
-    // init (MapLibre then falls back to 400x300). Keep the map sized to its box.
-    const resizeObserver = new ResizeObserver(() => map.resize())
-    resizeObserver.observe(mapContainer.current)
-    requestAnimationFrame(() => map.resize())
-
     // Story owns the handoff state. The Visit layer must always mount hidden
     // so it can never cover Story before the scroll controller begins.
     gsap.set(layerRef.current, { autoAlpha: 0 })
@@ -159,27 +141,63 @@ export const Visit = forwardRef(function Visit(_, progressRef) {
     )
     gsap.set(markerVisualRef.current, { scale: 0.82 })
 
+    let disposed = false
+    let map
     let marker
+    let resizeObserver
 
-    map.on('load', () => {
-      map.resize()
-      // Custom MATCHAI marker pinned to the exact door.
-      marker = new maplibregl.Marker({
-        element: markerRef.current,
-        anchor: 'bottom',
+    loadMapModule().then(({ createVisitMap, createMarker }) => {
+      if (disposed) return
+
+      map = createVisitMap({
+        container: mapContainer.current,
+        center: [RABAT.lng, RABAT.lat],
+        zoom: START_ZOOM,
+        attributionControl: { compact: true },
+        interactive: false,
+        dragPan: false,
+        scrollZoom: false,
+        fadeDuration: 0,
+      })
+      mapRef.current = map
+      if (import.meta.env.DEV) window.__visitMap = map
+
+      map.on('error', (e) => {
+        // Surface tile/style problems instead of failing silently.
+        console.error('[Visit map]', e?.error?.message || e)
+      })
+
+      // The section mounts far down the page, so the container can measure 0
+      // at init (MapLibre then falls back to 400x300). Keep the map sized to
+      // its box.
+      resizeObserver = new ResizeObserver(() => map.resize())
+      resizeObserver.observe(mapContainer.current)
+      requestAnimationFrame(() => map.resize())
+
+      map.on('load', () => {
+        map.resize()
+        // Custom MATCHAI marker pinned to the exact door.
+        marker = createMarker({
+          element: markerRef.current,
+          anchor: 'bottom',
         })
-        .setLngLat([SHOP.lng, SHOP.lat])
-        .addTo(map)
+          .setLngLat([SHOP.lng, SHOP.lat])
+          .addTo(map)
+      })
 
+      // If the visitor already scrolled into Visit while the library was
+      // still downloading, catch the map up to the current scroll position.
+      if (lastProgressRef.current) setProgress(...lastProgressRef.current)
     })
 
     return () => {
+      disposed = true
       marker?.remove()
-      resizeObserver.disconnect()
-      map.remove()
+      resizeObserver?.disconnect()
+      map?.remove()
       mapRef.current = null
     }
-  }, [])
+  }, [setProgress])
 
   return (
     <div

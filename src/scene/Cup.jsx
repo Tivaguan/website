@@ -29,14 +29,39 @@ function radiusAtHeight(model, y, slab, fitScale, fitOffset) {
   return max
 }
 
-// Real per-character advance widths, read from the brand font itself (loaded
-// via the Google Fonts <link> in index.html) rather than guessed — so the
+// Real per-character advance widths, read from the brand font itself (the
+// self-hosted Oswald @font-face in index.css) rather than guessed — so the
 // curved wordmark carries the same kerning as matchai.ma's flat one.
 const MEASURE_PX = 200
+const MEASURE_FONT = `700 ${MEASURE_PX}px Oswald, sans-serif`
+
+// Canvas measureText silently falls back to sans-serif while the web font is
+// still downloading, so suspend until it has actually arrived.
+let fontStatus = 'pending'
+let fontPromise = null
+function useBrandFontReady() {
+  if (fontStatus === 'ready') return
+  if (!document.fonts?.load) {
+    fontStatus = 'ready'
+    return
+  }
+  if (document.fonts.check(MEASURE_FONT)) {
+    fontStatus = 'ready'
+    return
+  }
+  fontPromise ??= document.fonts
+    .load(MEASURE_FONT)
+    .catch(() => {})
+    .then(() => {
+      fontStatus = 'ready'
+    })
+  throw fontPromise
+}
+
 let measureCtx = null
 function measureCharWidths(text) {
   measureCtx ??= document.createElement('canvas').getContext('2d')
-  measureCtx.font = `700 ${MEASURE_PX}px Oswald, sans-serif`
+  measureCtx.font = MEASURE_FONT
   return [...text].map((char) => measureCtx.measureText(char).width / MEASURE_PX)
 }
 
@@ -51,6 +76,7 @@ function measureCharWidths(text) {
  * model never invalidates the numbers in CUP_STATES.
  */
 export function CupAsset({ modelUrl = CUP_MODEL.url }) {
+  useBrandFontReady()
   const { scene } = useGLTF(modelUrl)
 
   // Centre the model on its own origin, scale it to a known height, and lay

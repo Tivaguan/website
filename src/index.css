@@ -1,5 +1,15 @@
 @import 'tailwindcss';
 
+/* Brand face, self-hosted so the hero never waits on a third-party
+   stylesheet. One variable file covers every weight the site uses. */
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url('/fonts/Oswald-latin.woff2') format('woff2');
+}
+
 @theme {
   --color-ink: #101010;
   --color-matcha: #5f8034;
