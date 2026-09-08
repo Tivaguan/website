@@ -3,7 +3,7 @@ export const DRINKS = [
     id: 'make-your-own',
     number: '01',
     name: 'Make Your Own',
-    model: '/models/matcha-latte-web-meshopt.glb',
+    model: '/models/matcha-latte-hero.glb',
     background: '#dfe8cc',
     accent: '#5f8034',
     description:
@@ -14,7 +14,7 @@ export const DRINKS = [
     id: 'pistachio-dream',
     number: '02',
     name: 'Pistachio Dream',
-    model: '/models/pistachio-dream-web.glb',
+    model: '/models/pistachio-dream-lite.glb',
     background: '#e3dfbd',
     accent: '#777738',
     description:
@@ -25,7 +25,7 @@ export const DRINKS = [
     id: 'vanilla-nine',
     number: '03',
     name: 'Vanilla Nine',
-    model: '/models/vanilla-nine-web.glb',
+    model: '/models/vanilla-nine-lite.glb',
     background: '#eee1c5',
     accent: '#9a7133',
     description:
@@ -36,7 +36,7 @@ export const DRINKS = [
     id: 'rouge-cloud',
     number: '04',
     name: 'Rouge Cloud',
-    model: '/models/rouge-cloud-web.glb',
+    model: '/models/rouge-cloud-lite.glb',
     background: '#efd6d9',
     accent: '#a94f60',
     description:

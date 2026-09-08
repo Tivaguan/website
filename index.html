@@ -22,7 +22,7 @@
     />
     <link
       rel="preload"
-      href="/models/matcha-latte-web-meshopt.glb"
+      href="/models/matcha-latte-hero.glb"
       as="fetch"
       type="model/gltf-binary"
       crossorigin
@@ -30,7 +30,7 @@
     />
     <link
       rel="preload"
-      href="/hdr/studio-512.hdr"
+      href="/hdr/studio-256.hdr"
       as="fetch"
       type="image/vnd.radiance"
       crossorigin
@@ -38,6 +38,7 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>performance.mark("html-parsed")</script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

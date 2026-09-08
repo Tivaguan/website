@@ -13,6 +13,7 @@ export function CupScene({ modelUrl, onCupReady }) {
       style={{ pointerEvents: 'none' }}
       gl={{ antialias: true, alpha: true }}
       onCreated={({ gl }) => {
+        performance.mark?.('canvas-created')
         gl.toneMapping = ACESFilmicToneMapping
         gl.toneMappingExposure = 1.1
       }}
@@ -31,7 +32,7 @@ export function CupScene({ modelUrl, onCupReady }) {
         <Cup modelUrl={modelUrl} onReady={onCupReady} />
         {/* Self-hosted 512px studio HDR: the drei preset pulls a 1.7 MB file
             from a third-party CDN on every visit. */}
-        <Environment files="/hdr/studio-512.hdr" />
+        <Environment files="/hdr/studio-256.hdr" />
       </Suspense>
     </Canvas>
   )

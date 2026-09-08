@@ -33,10 +33,18 @@ export function Drinks({ activeId, onSelect }) {
       }
     }
 
-    timers.push(window.setTimeout(() => schedulePreload(1), 1400))
+    // The hero cup is preloaded from index.html, so window load fires once it
+    // has arrived. Only then start pulling the other drinks, so they never
+    // share bandwidth with the hero on a phone.
+    const start = () => {
+      timers.push(window.setTimeout(() => schedulePreload(1), 1400))
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
 
     return () => {
       cancelled = true
+      window.removeEventListener('load', start)
       timers.forEach((timer) => window.clearTimeout(timer))
       idleHandles.forEach((handle) => window.cancelIdleCallback(handle))
     }

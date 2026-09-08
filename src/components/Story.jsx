@@ -1,9 +1,7 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { geoMercator, geoPath } from 'd3-geo'
-import { feature } from 'topojson-client'
-import worldData from 'world-atlas/countries-110m.json'
 import { Visit } from './Visit'
 
 const AMSTERDAM = [4.9041, 52.3676]
@@ -15,17 +13,51 @@ const MAP_CROSSFADE_START = 0.36
 const MAP_CROSSFADE_DURATION = 0.16
 const VISIT_HANDOFF_START = 0.39
 
-const countries = feature(
-  worldData,
-  worldData.objects.countries,
-).features
-
 const projection = geoMercator()
   .center([2, 38])
   .scale(505)
   .translate([500, 352])
 
 const mapPath = geoPath(projection)
+
+// The world atlas is ~100 KB of JSON only needed far below the fold, so it
+// lives in its own chunk and is fetched once the page has finished loading.
+let countryPathsPromise = null
+function loadCountryPaths() {
+  countryPathsPromise ??= Promise.all([
+    import('world-atlas/countries-110m.json'),
+    import('topojson-client'),
+  ]).then(([atlas, { feature }]) => {
+    const worldData = atlas.default ?? atlas
+    return feature(worldData, worldData.objects.countries).features.map(
+      (country) => ({
+        d: mapPath(country) ?? undefined,
+        highlighted: ['528', '504'].includes(String(country.id).padStart(3, '0')),
+      }),
+    )
+  })
+  return countryPathsPromise
+}
+
+function useCountryPaths() {
+  const [paths, setPaths] = useState([])
+  useEffect(() => {
+    let cancelled = false
+    const start = () => {
+      loadCountryPaths().then((result) => {
+        if (!cancelled) setPaths(result)
+      })
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => {
+      cancelled = true
+      window.removeEventListener('load', start)
+    }
+  }, [])
+  return paths
+}
+
 const routePath = mapPath({
   type: 'LineString',
   coordinates: [
@@ -45,6 +77,7 @@ function JourneyMap({ containerRef, svgRef, annotationsRef }) {
 
   const amsterdamPoint = projection(AMSTERDAM)
   const rabatPoint = projection(RABAT)
+  const countryPaths = useCountryPaths()
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger)
@@ -129,21 +162,16 @@ function JourneyMap({ containerRef, svgRef, annotationsRef }) {
         <rect width="1000" height="720" fill="#f4eee2" />
 
         <g>
-          {countries.map((country, index) => {
-            const id = String(country.id).padStart(3, '0')
-            const highlighted = id === '528' || id === '504'
-
-            return (
-              <path
-                key={index}
-                d={mapPath(country) ?? undefined}
-                fill={highlighted ? '#86a956' : '#ced5b9'}
-                stroke="#f6f1e7"
-                strokeWidth={highlighted ? 2.4 : 1.3}
-                vectorEffect="non-scaling-stroke"
-              />
-            )
-          })}
+          {countryPaths.map(({ d, highlighted }, index) => (
+            <path
+              key={index}
+              d={d}
+              fill={highlighted ? '#86a956' : '#ced5b9'}
+              stroke="#f6f1e7"
+              strokeWidth={highlighted ? 2.4 : 1.3}
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
         </g>
 
         <g ref={annotationsRef}>

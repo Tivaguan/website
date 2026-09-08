@@ -77,7 +77,7 @@ export const CUP_MOTION = {
 // scaled to `fitHeight` — that way `scale: 1` in CUP_STATES always means the
 // same on-screen size, whatever model is swapped in here.
 export const CUP_MODEL = {
-  url: '/models/matcha-latte-web-meshopt.glb',
+  url: '/models/matcha-latte-hero.glb',
   fitHeight: 1.8, // world units, tallest axis of the model
 }
 

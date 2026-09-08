@@ -78,6 +78,7 @@ function measureCharWidths(text) {
 export function CupAsset({ modelUrl = CUP_MODEL.url }) {
   useBrandFontReady()
   const { scene } = useGLTF(modelUrl)
+  performance.mark?.('gltf-ready')
 
   // Centre the model on its own origin, scale it to a known height, and lay
   // the wordmark out along the wall's true radius at the label's height.

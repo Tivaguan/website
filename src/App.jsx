@@ -14,6 +14,8 @@ import { DRINKS } from './data/drinks'
 import { CupScene } from './scene/CupScene'
 import { CUP_STATES, cupTransform, setCupState } from './scene/cupState'
 
+performance.mark?.('app-module-evaluated')
+
 export default function App() {
   const root = useRef()
   const cupShadow = useRef()
@@ -21,7 +23,10 @@ export default function App() {
   const experienceWash = useRef()
   const [cupReady, setCupReady] = useState(false)
   const [activeDrinkId, setActiveDrinkId] = useState(DRINKS[0].id)
-  const handleCupReady = useCallback(() => setCupReady(true), [])
+  const handleCupReady = useCallback(() => {
+    performance.mark?.('cup-ready')
+    setCupReady(true)
+  }, [])
   const activeDrink =
     DRINKS.find((drink) => drink.id === activeDrinkId) ?? DRINKS[0]
 
@@ -301,7 +306,7 @@ export default function App() {
       </div>
 
       <main className="relative">
-        <Hero />
+        <Hero ready={cupReady} />
         <Welcome />
         <Drinks activeId={activeDrinkId} onSelect={setActiveDrinkId} />
         <Experience washRef={experienceWash} />

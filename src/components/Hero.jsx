@@ -1,13 +1,29 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 
-export function Hero() {
-  const root = useRef()
+// The wordmark, splash and cup are meant to land together. The cup model is
+// small enough now that it normally wins the race, but never leave the hero
+// blank if a slow network stalls it.
+const REVEAL_FALLBACK_MS = 3000
 
-  // The wordmark and splash are plain DOM: bring them in as soon as the app
-  // mounts instead of holding them back until the 3D cup has downloaded.
-  // The cup fades in on its own once its model is ready.
+export function Hero({ ready }) {
+  const root = useRef()
+  const [timedOut, setTimedOut] = useState(false)
+  const reveal = ready || timedOut
+
+  useEffect(() => {
+    if (ready) return
+    const timer = window.setTimeout(() => {
+      performance.mark?.('hero-reveal-fallback')
+      setTimedOut(true)
+    }, REVEAL_FALLBACK_MS)
+    return () => window.clearTimeout(timer)
+  }, [ready])
+
   useLayoutEffect(() => {
+    if (!reveal) return
+    performance.mark?.('hero-reveal')
+
     const ctx = gsap.context(() => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         gsap.set('[data-hero-wordmark], [data-hero-splash]', {
@@ -45,7 +61,7 @@ export function Hero() {
         )
     }, root)
     return () => ctx.revert()
-  }, [])
+  }, [reveal])
 
   return (
     <section

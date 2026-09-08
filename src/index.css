@@ -59,6 +59,8 @@ body {
   filter: blur(9px);
   pointer-events: none;
   transform-origin: center;
+  /* Hidden until the cup is ready; App fades it in with the cup. */
+  opacity: 0;
 }
 
 .experience-liquid {
