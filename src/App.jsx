@@ -22,6 +22,7 @@ export default function App() {
   const cupLayer = useRef()
   const experienceWash = useRef()
   const [cupReady, setCupReady] = useState(false)
+  const [cupActive, setCupActive] = useState(true)
   const [activeDrinkId, setActiveDrinkId] = useState(DRINKS[0].id)
   const handleCupReady = useCallback(() => {
     performance.mark?.('cup-ready')
@@ -250,6 +251,16 @@ export default function App() {
       })
     })
 
+    // The cup layer is fully transparent by the time Experience reaches the
+    // middle of the viewport (both motion paths hide it before then), so the
+    // WebGL loop can sleep for the rest of the page.
+    const cupSleep = ScrollTrigger.create({
+      trigger: '#experience',
+      start: 'top 55%',
+      onEnter: () => setCupActive(false),
+      onLeaveBack: () => setCupActive(true),
+    })
+
     const syncScrollState = () => {
       ScrollTrigger.refresh()
       ScrollTrigger.update()
@@ -262,6 +273,7 @@ export default function App() {
       cancelAnimationFrame(settleFrame)
       window.removeEventListener('load', syncScrollState)
       window.removeEventListener('hashchange', syncScrollState)
+      cupSleep.kill()
       mm.revert()
       setCupState('hero')
     }
@@ -302,6 +314,7 @@ export default function App() {
         <CupScene
           modelUrl={activeDrink.model}
           onCupReady={handleCupReady}
+          active={cupActive}
         />
       </div>
 

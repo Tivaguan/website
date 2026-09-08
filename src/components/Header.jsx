@@ -56,7 +56,7 @@ export function Header() {
 
   return (
     <>
-    <header className="site-gutter fixed inset-x-0 top-0 z-40 flex h-20 items-center justify-between border-b border-ink/[0.07] bg-white/90 backdrop-blur-xl">
+    <header className="site-gutter fixed inset-x-0 top-0 z-40 flex h-20 items-center justify-between border-b border-ink/[0.07] bg-white/95 md:bg-white/90 md:backdrop-blur-xl">
       <a
         href="#home"
         onClick={scrollToSection}
@@ -130,7 +130,7 @@ export function Header() {
     <div
       id="mobile-menu"
       hidden={!menuOpen}
-      className="fixed inset-x-0 top-20 bottom-0 z-30 bg-white/97 backdrop-blur-xl lg:hidden"
+      className="fixed inset-x-0 top-20 bottom-0 z-30 bg-white/97 lg:hidden"
     >
       <nav
         aria-label="Mobile navigation"

@@ -4,14 +4,29 @@ import { Environment } from '@react-three/drei'
 import { ACESFilmicToneMapping } from 'three'
 import { Cup } from './Cup'
 
-export function CupScene({ modelUrl, onCupReady }) {
+// Phones and tablets: skip the shadow-map pass (it renders the whole scene a
+// second time every frame) and ask for the high-performance GPU.
+const LOW_POWER_QUERY = '(max-width: 767px), (pointer: coarse)'
+
+export function CupScene({ modelUrl, onCupReady, active = true }) {
+  const lowPower =
+    typeof window !== 'undefined' && window.matchMedia(LOW_POWER_QUERY).matches
+
   return (
     <Canvas
       camera={{ position: [0, 0, 5], fov: 38 }}
       dpr={[1, 1.5]}
-      shadows
+      shadows={!lowPower}
+      // Once the cup has faded out for the lower sections there is nothing to
+      // draw, so stop the loop instead of rendering an invisible scene while
+      // the page (and later the map) scrolls.
+      frameloop={active ? 'always' : 'never'}
       style={{ pointerEvents: 'none' }}
-      gl={{ antialias: true, alpha: true }}
+      gl={{
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      }}
       onCreated={({ gl }) => {
         performance.mark?.('canvas-created')
         gl.toneMapping = ACESFilmicToneMapping
@@ -22,7 +37,7 @@ export function CupScene({ modelUrl, onCupReady }) {
       <directionalLight
         position={[3, 5, 4]}
         intensity={0.9}
-        castShadow
+        castShadow={!lowPower}
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0002}
       />

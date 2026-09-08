@@ -146,7 +146,7 @@ export function Drinks({ activeId, onSelect }) {
         data-drinks-ui
         onClick={handlePrevious}
         aria-label="Previous drink"
-        className="pointer-events-auto absolute top-[44%] left-[calc(50%_-_10.5rem)] z-30 flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-ink/20 bg-white/25 text-lg text-ink backdrop-blur-sm transition-colors hover:bg-ink hover:text-white md:left-[calc(50%_-_19rem)]"
+        className="pointer-events-auto absolute top-[44%] left-[calc(50%_-_10.5rem)] z-30 flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-ink/20 bg-white/25 text-lg text-ink md:backdrop-blur-sm transition-colors hover:bg-ink hover:text-white md:left-[calc(50%_-_19rem)]"
       >
         ←
       </button>
@@ -155,7 +155,7 @@ export function Drinks({ activeId, onSelect }) {
         data-drinks-ui
         onClick={handleNext}
         aria-label="Next drink"
-        className="pointer-events-auto absolute top-[44%] right-[calc(50%_-_10.5rem)] z-30 flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-ink/20 bg-white/25 text-lg text-ink backdrop-blur-sm transition-colors hover:bg-ink hover:text-white md:right-[calc(50%_-_19rem)]"
+        className="pointer-events-auto absolute top-[44%] right-[calc(50%_-_10.5rem)] z-30 flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-ink/20 bg-white/25 text-lg text-ink md:backdrop-blur-sm transition-colors hover:bg-ink hover:text-white md:right-[calc(50%_-_19rem)]"
       >
         →
       </button>
