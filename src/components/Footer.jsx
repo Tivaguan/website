@@ -30,7 +30,7 @@ export function Footer() {
             <a
               href="#home"
               onClick={scrollToSection}
-              className="group mt-8 inline-flex items-center gap-3 py-3 text-[10px] font-semibold tracking-[0.16em] text-white/55 uppercase transition-colors hover:text-white"
+              className="group relative z-10 mt-8 inline-flex items-center gap-3 py-3 text-[10px] font-semibold tracking-[0.16em] text-white/55 uppercase transition-colors hover:text-white"
             >
               Back to top
               <span
@@ -88,7 +88,7 @@ export function Footer() {
 
         <div className="mt-16 pb-12 md:mt-20 md:pb-16">
           <p
-            className="font-display text-[clamp(7rem,22vw,22rem)] leading-[0.72] font-bold tracking-[-0.065em] text-[#f6f1e7] uppercase"
+            className="pointer-events-none font-display text-[clamp(7rem,22vw,22rem)] leading-[0.72] font-bold tracking-[-0.065em] text-[#f6f1e7] uppercase select-none"
             aria-label="MATCHAI"
           >
             MATCHAI
