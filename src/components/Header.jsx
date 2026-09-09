@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { scrollToSection } from '../lib/scrollToSection'
 
 const LINKS = [
   ['Welcome', '#welcome'],
@@ -8,22 +9,6 @@ const LINKS = [
   ['Story', '#story'],
   ['Visit', '#visit'],
 ]
-
-function scrollToSection(event) {
-  const href = event.currentTarget.getAttribute('href')
-  const target = document.querySelector(href)
-
-  if (!target) return
-
-  event.preventDefault()
-  target.scrollIntoView({
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'auto'
-      : 'smooth',
-    block: 'start',
-  })
-  window.history.replaceState(null, '', href)
-}
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)

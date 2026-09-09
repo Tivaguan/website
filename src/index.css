@@ -23,7 +23,9 @@ body,
 }
 
 html {
-  scroll-behavior: smooth;
+  /* Anchor scrolling is tweened with GSAP (see lib/scrollToSection.js); CSS
+     smooth scrolling would animate those writes a second time and fight it. */
+  scroll-behavior: auto;
   scroll-padding-top: 5rem;
 }
 

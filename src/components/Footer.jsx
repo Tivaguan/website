@@ -1,3 +1,5 @@
+import { scrollToSection } from '../lib/scrollToSection'
+
 const FOOTER_LINKS = [
   ['Drinks', '#drinks'],
   ['Our Way', '#experience'],
@@ -12,22 +14,6 @@ const EXTERNAL_LINKS = [
     'https://www.tiktok.com/@matchai.ra?is_from_webapp=1&sender_device=pc',
   ],
 ]
-
-function scrollToSection(event) {
-  const href = event.currentTarget.getAttribute('href')
-  const target = document.querySelector(href)
-
-  if (!target) return
-
-  event.preventDefault()
-  target.scrollIntoView({
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'auto'
-      : 'smooth',
-    block: 'start',
-  })
-  window.history.replaceState(null, '', href)
-}
 
 export function Footer() {
   return (
