@@ -1,10 +1,14 @@
 import gsap from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
+import { getLenis } from './lenis'
 
 gsap.registerPlugin(ScrollToPlugin)
 
 // Height of the fixed header, mirroring `scroll-padding-top` in index.css.
 const HEADER_OFFSET = 80
+
+// Same curve as GSAP's power2.inOut.
+const easeInOutQuad = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 
 /**
  * Anchor handler for the in-page nav.
@@ -34,14 +38,22 @@ export function scrollToSection(event) {
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const distance = Math.abs(y - window.scrollY)
+  // Long trips take a touch longer, but never drag on.
+  const duration = reduceMotion ? 0 : Math.min(1.1, Math.max(0.45, distance / 6000))
 
-  gsap.to(window, {
-    scrollTo: { y, autoKill: false },
-    // Long trips take a touch longer, but never drag on.
-    duration: reduceMotion ? 0 : Math.min(1.1, Math.max(0.45, distance / 6000)),
-    ease: 'power2.inOut',
-    overwrite: true,
-  })
+  const lenis = getLenis()
+  if (lenis) {
+    // Lenis owns the scroll position while it runs; a separate GSAP tween
+    // would fight its smoothing.
+    lenis.scrollTo(y, { duration, easing: easeInOutQuad })
+  } else {
+    gsap.to(window, {
+      scrollTo: { y, autoKill: false },
+      duration,
+      ease: 'power2.inOut',
+      overwrite: true,
+    })
+  }
 
   window.history.replaceState(null, '', href)
 }

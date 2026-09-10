@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { getLenis } from '../lib/lenis'
 import { scrollToSection } from '../lib/scrollToSection'
 
 const LINKS = [
@@ -22,6 +24,8 @@ export function Header() {
     // document element while the panel is open.
     const previousOverflow = document.documentElement.style.overflow
     document.documentElement.style.overflow = 'hidden'
+    // Lenis scrolls programmatically, which overflow: hidden does not block.
+    getLenis()?.stop()
 
     const onKeyDown = (event) => {
       if (event.key === 'Escape') setMenuOpen(false)
@@ -30,12 +34,17 @@ export function Header() {
 
     return () => {
       document.documentElement.style.overflow = previousOverflow
+      getLenis()?.start()
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [menuOpen])
 
   const handleMenuNavigate = (event) => {
-    setMenuOpen(false)
+    // Close the menu synchronously so its cleanup (unlocking the page and
+    // restarting Lenis) runs before scrollToSection measures and scrolls.
+    // Otherwise the locked page measures as unscrollable, and Lenis's restart
+    // would cancel the scroll that had just begun.
+    flushSync(() => setMenuOpen(false))
     scrollToSection(event)
   }
 

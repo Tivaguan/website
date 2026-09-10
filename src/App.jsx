@@ -11,6 +11,7 @@ import { Story } from './components/Story'
 import { Loyalty } from './components/Loyalty'
 import { Footer } from './components/Footer'
 import { DRINKS } from './data/drinks'
+import { useLenis } from './lib/lenis'
 import { CupScene } from './scene/CupScene'
 import { CUP_STATES, cupTransform, setCupState } from './scene/cupState'
 
@@ -30,6 +31,8 @@ export default function App() {
   }, [])
   const activeDrink =
     DRINKS.find((drink) => drink.id === activeDrinkId) ?? DRINKS[0]
+
+  useLenis()
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger)
