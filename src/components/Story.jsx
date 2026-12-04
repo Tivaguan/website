@@ -27,14 +27,27 @@ function loadCountryPaths() {
   countryPathsPromise ??= Promise.all([
     import('world-atlas/countries-110m.json'),
     import('topojson-client'),
-  ]).then(([atlas, { feature }]) => {
+  ]).then(([atlas, { feature, merge }]) => {
     const worldData = atlas.default ?? atlas
-    return feature(worldData, worldData.objects.countries).features.map(
-      (country) => ({
-        d: mapPath(country) ?? undefined,
-        highlighted: ['528', '504'].includes(String(country.id).padStart(3, '0')),
-      }),
+    const countries = worldData.objects.countries
+    const idOf = (geometry) => String(geometry.id).padStart(3, '0')
+    // The atlas splits Morocco (504) and its Sahara (732) in two. Draw them
+    // as one country so Morocco shows its full land, with no line between.
+    const moroccoIds = ['504', '732']
+    const morocco = merge(
+      worldData,
+      countries.geometries.filter((geometry) => moroccoIds.includes(idOf(geometry))),
     )
+    const others = feature(worldData, {
+      ...countries,
+      geometries: countries.geometries.filter(
+        (geometry) => !moroccoIds.includes(idOf(geometry)),
+      ),
+    }).features.map((country) => ({
+      d: mapPath(country) ?? undefined,
+      highlighted: idOf(country) === '528',
+    }))
+    return [...others, { d: mapPath(morocco) ?? undefined, highlighted: true }]
   })
   return countryPathsPromise
 }
